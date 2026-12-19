@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Skills Marketplace",
+    "description": "Browse and one-click install Agent Skills from the skills.sh ecosystem inside DSH. A Skills Marketplace entry is available in the desktop sidebar and on the Plugins page; installed skills are available globally, and the skill_find / skill_install / skill_remove tools plus the /skill command remain available to the model."
+  }
+}

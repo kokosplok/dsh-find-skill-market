@@ -1,7 +1,8 @@
 {
   "name": "dsh-find-skill",
-  "description": "Bridge the vercel-labs/skills ecosystem into dsh: LLM-driven skill search, install, and lifecycle for temp/project/global scopes",
-  "version": "0.2.1",
+  "description": "Visual skills marketplace for DeepSeek Harness: browse and one-click install skills from the vercel-labs/skills ecosystem, with a sidebar entry, Plugins tab, and model tools.",
+  "version": "0.2.2",
+  "icon": "icon.svg",
   "type": "module",
   "main": "lib/index.js",
   "types": "lib/index.d.ts",
@@ -11,57 +12,67 @@
       "default": "./lib/index.js"
     },
     "./src/*": "./src/*",
+    "./client": "./client/client.js",
+    "./locale/*.json": "./locale/*.json",
+    "./icon": "./icon.svg",
+    "./cordis.patch.yml": "./cordis.patch.yml",
     "./package.json": "./package.json"
   },
   "files": [
     "lib",
+    "client",
+    "locale",
+    "icon.svg",
     "cordis.patch.yml"
   ],
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/Moximxxx/dsh-find-skill.git"
+    "url": "git+https://github.com/kokosplok/dsh-find-skill-market.git"
   },
-  "homepage": "https://github.com/Moximxxx/dsh-find-skill#readme",
+  "homepage": "https://github.com/kokosplok/dsh-find-skill-market#readme",
+  "bugs": {
+    "url": "https://github.com/kokosplok/dsh-find-skill-market/issues"
+  },
   "keywords": [
     "dsh-plugin",
     "dsh",
     "skills",
     "agent-skills",
-    "skill"
+    "skills-sh",
+    "skill",
+    "marketplace",
+    "deepseek-harness"
   ],
   "engines": {
-    "node": "^22.19.0 || >=24.0.0"
+    "node": "^22.19.0 || >=24.0.0",
+    "dsh": "^0.3.0-rc.4"
   },
   "dsh": {
     "bundle": {
       "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web",
+      "immediately": true,
+      "inject": [
+        "@deepseek-ai/dsh-client-locale"
+      ]
     }
   },
   "peerDependencies": {
     "@deepseek-ai/cordis": "^4.0.1",
-    "@deepseek-ai/dsh-commands": "^0.1.0-rc.6",
-    "@deepseek-ai/dsh-home-paths": "^0.1.0-rc.6",
-    "@deepseek-ai/dsh-skill": "^0.1.0-rc.6",
-    "@deepseek-ai/dsh-tools": "^0.1.0-rc.6"
+    "@deepseek-ai/dsh-commands": "^0.3.0-rc.4",
+    "@deepseek-ai/dsh-home-paths": "^0.3.0-rc.4",
+    "@deepseek-ai/dsh-skill": "^0.3.0-rc.4",
+    "@deepseek-ai/dsh-tools": "^0.3.0-rc.4"
   },
   "dependencies": {
     "@deepseek-ai/schemastery": "^3.18.1",
     "yaml": "^2.9.0"
   },
   "devDependencies": {
-    "@deepseek-ai/cordis": "^4.0.1",
-    "@deepseek-ai/dsh-commands": "0.1.0-rc.6",
-    "@deepseek-ai/dsh-home-paths": "0.1.0-rc.6",
-    "@deepseek-ai/dsh-skill": "0.1.0-rc.6",
-    "@deepseek-ai/dsh-tools": "0.1.0-rc.6",
-    "@types/node": "^26.0.0",
-    "typescript": "^5.9.0",
-    "vitest": "^4.0.0"
-  },
-  "scripts": {
-    "build": "tsc -p tsconfig.json",
-    "test": "vitest run",
-    "typecheck": "tsc -p tsconfig.json --noEmit"
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
   }
 }

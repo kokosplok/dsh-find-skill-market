@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "技能市场",
+    "description": "在 DSH 中浏览 skills.sh 生态的 Agent 技能并一键安装。桌面侧栏与插件页均提供「技能市场」入口；安装的技能全局可用，模型仍可通过 skill_find / skill_install / skill_remove 工具与 /skill 命令管理。"
+  }
+}
