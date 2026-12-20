@@ -7,6 +7,8 @@
 
 适配 **DSH 0.3.0-rc.4**，`package.json` 已声明 `engines.dsh: ^0.3.0-rc.4` 及匹配的 `@deepseek-ai/dsh-*` 对等依赖，无需版本豁免即可安装和加载。
 
+当前版本：**0.2.3**（2026-12-20）— 修复 Windows 上安装技能时的 `spawn npx ENOENT`，完整记录见 [CHANGELOG.md](CHANGELOG.md)。
+
 ---
 
 ## 界面与入口
@@ -64,6 +66,11 @@ pnpm install
 ```text
 npx -y skills@latest
 ```
+
+Windows 上 `npx`/`npm` 是 `.cmd` 批处理入口（如 `D:\nodejs\npx.cmd`），直接用
+`child_process.spawn('npx', …)` 会得到 `spawn npx ENOENT`。本插件会按 `PATHEXT`
+解析真实入口，并在需要时经 `cmd.exe /d /s /c` 启动；请确保 `npx.cmd` 所在目录
+位于启动 DSH 的 `PATH` 中即可。失败时插件会清理本次拉取的临时目录。
 
 如果机器上没有 `npx`/`npm`，任选其一：
 
@@ -147,11 +154,12 @@ dsh-find-skill-market/
 │  ├─ smoke-market-api.mjs    # 接口端到端冒烟（隔离目录，9 项检查）
 │  └─ smoke-client-render.mjs # React 19 服务端渲染冒烟（4 项检查）
 ├─ pnpm-lock.yaml          # 锁定依赖（DSH 0.3.0-rc.4 对等包）
+├─ CHANGELOG.md            # 版本更新记录（0.2.3 起）
 ├─ LICENSE                 # MIT（保留上游版权）
 └─ README.md
 ```
 
-`lib/` 中的上游模块以编译后的 ESM JavaScript 形式发布，与 npm 包 `dsh-find-skill@0.2.1` 的发布产物一致；`market-api.js`、`client/client.js`、图标、locale 与测试脚本为本分支新增或更新。
+`lib/` 中的上游模块以编译后的 ESM JavaScript 形式发布，与 npm 包 `dsh-find-skill@0.2.1` 的发布产物一致；`market-api.js`、`client/client.js`、图标、locale 与测试脚本为本分支新增或更新；自 0.2.3 起 `lib/cli.js` 包含 Windows `.cmd` 启动与失败清理修复。
 
 ---
 
@@ -186,6 +194,18 @@ node scripts/smoke-market-api.mjs
 ```
 
 测试脚本会自行清理 `.smoke-tmp`；`smoke-market-api.mjs` 只操作隔离目录，不会改动真实的全局技能目录。
+
+---
+
+## 更新记录
+
+完整记录见 [CHANGELOG.md](CHANGELOG.md)。
+
+### 0.2.3 — 2026-12-20
+
+- 修复 Windows 上安装技能报 `spawn npx ENOENT`：按 `PATH × PATHEXT` 解析 `.cmd`/`.bat` 入口并经 `cmd.exe /d /s /c` 启动，`.exe` 与其他平台仍直接 `spawn`。
+- 拉取失败时清理 `fetch-*` 临时 `home`/`work` 目录，不再遗留空目录。
+- README 补充 Windows `npx.cmd` 依赖与 `PATH` 说明。
 
 ---
 

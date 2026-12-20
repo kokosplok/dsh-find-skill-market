@@ -1,7 +1,7 @@
 {
   "name": "dsh-find-skill",
   "description": "Visual skills marketplace for DeepSeek Harness: browse and one-click install skills from the vercel-labs/skills ecosystem, with a sidebar entry, Plugins tab, and model tools.",
-  "version": "0.2.2",
+  "version": "0.2.3",
   "icon": "icon.svg",
   "type": "module",
   "main": "lib/index.js",
@@ -23,7 +23,8 @@
     "client",
     "locale",
     "icon.svg",
-    "cordis.patch.yml"
+    "cordis.patch.yml",
+    "CHANGELOG.md"
   ],
   "license": "MIT",
   "repository": {

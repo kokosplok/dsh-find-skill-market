@@ -1,0 +1,28 @@
+# 更新记录
+
+本项目遵循 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/) 风格，版本号遵循[语义化版本](https://semver.org/lang/zh-CN/)。
+
+## [0.2.3] - 2026-12-20
+
+### 修复
+
+- **Windows 安装技能时报 `spawn npx ENOENT`**。Windows 上 `npx`/`npm`/`pnpm` 等命令实际是 `.cmd` 批处理入口，`child_process.spawn('npx', …)` 在 `shell: false` 下无法启动它们。`lib/cli.js` 的 `runCli()` 现在按 `PATH × PATHEXT` 解析真实入口：命中 `.cmd`/`.bat` 时经 `cmd.exe /d /s /c` 启动，并对 argv 逐项做 cmd 引号转义；`.exe` 及其他平台仍直接 `spawn`。无法解析时交由 `cmd.exe` 查找并报告原生命令错误。
+- **拉取失败时不再遗留临时目录**。`fetchSkillViaCli()` 在 CLI 非零退出或找不到技能目录时删除本次 `fetch-*` 下的临时 `home`/`work` 目录；此前只在成功后清理。
+
+### 文档
+
+- README「官方 skills CLI 依赖」补充 Windows `.cmd` 解析行为、`PATH` 要求与失败清理说明。
+- 新增 `CHANGELOG.md`（本文件），并在 README 加入口与 0.2.3 摘要。
+
+### 升级说明
+
+- 从 0.2.2 升级无需改配置，默认 `cliCommand: 'npx -y skills@latest'` 在 Windows 上可直接使用；请确保 `npx.cmd` 所在目录（例如 `D:\nodejs`）位于启动 DSH 的 `PATH` 中。
+- 自定义 `cliCommand`（如 `node.exe …/cli.mjs`）完全兼容。
+- 在运行中的 DSH Desktop 上替换插件文件后，若界面仍显示旧错误，请完全退出并重启应用（或触发一次 profile 重编译）。
+
+### 验证
+
+- Windows + Node `v26.15.1`：`runCli('npx -y skills@latest', ['--version'])` 返回 `1.11.0`。
+- `fetchSkillViaCli('npx -y skills@latest', 'vercel-labs/skills', 'find-skills', …)` 端到端拉取成功（约 4 秒，得到 `SKILL.md`），临时目录均已清理。
+- 不存在的命令与不存在的技能名均按预期失败并清理临时目录（遗留 0 个）；`.exe` 直连路径（`node --version`）正常。
+- POSIX 分支保持直接 `spawn` 的原有逻辑，本次验证环境为 Windows。
