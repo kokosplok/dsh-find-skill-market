@@ -1,13 +1,13 @@
 # dsh-find-skill-market · 技能市场
 
-[![DeepSeek Harness](https://img.shields.io/badge/DeepSeek%20Harness-0.3.0--rc.4-4F6EF7)](https://github.com/deepseek-ai/deepseek-harness)
+[![DeepSeek Harness](https://img.shields.io/badge/DeepSeek%20Harness-0.4.0--rc.1-4F6EF7)](https://github.com/deepseek-ai/deepseek-harness)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 
 把 [vercel-labs/skills](https://github.com/vercel-labs/skills) 开放 Agent Skills 生态接进 **DeepSeek Harness（DSH）** 的可视化技能市场。它是 [Moximxxx/dsh-find-skill](https://github.com/Moximxxx/dsh-find-skill) 的增强分支：保留原有 `skill_find` / `skill_install` / `skill_remove` 工具与 `/skill` 命令，并新增桌面侧栏入口、可视化市场面板、Plugins 标签页与浏览器 API。
 
-适配 **DSH 0.3.0-rc.4**，`package.json` 已声明 `engines.dsh: ^0.3.0-rc.4` 及匹配的 `@deepseek-ai/dsh-*` 对等依赖，无需版本豁免即可安装和加载。
+适配 **DSH 0.4.0-rc.1**，`package.json` 声明 `engines.dsh: ^0.4.0-rc.1` 及匹配的 `@deepseek-ai/dsh-*` 对等依赖，无需版本豁免即可安装和加载。
 
-当前版本：**0.2.3**（2026-12-20）— 修复 Windows 上安装技能时的 `spawn npx ENOENT`，完整记录见 [CHANGELOG.md](CHANGELOG.md)。
+当前版本：**0.3.0**（2026-12-29）— 插件更名为 `dsh-find-skill-market`，适配 DSH 0.4.0-rc.1，并修复 Windows 项目根解析、临时技能更新和移除校验问题。完整记录见 [CHANGELOG.md](CHANGELOG.md)。
 
 ---
 
@@ -41,7 +41,7 @@
 dsh plugin --profile web add https://github.com/kokosplok/dsh-find-skill-market
 
 # 验证组合中包含该插件
-dsh --profile web --dump-config | grep dsh-find-skill
+dsh --profile web --dump-config | grep dsh-find-skill-market
 ```
 
 Desktop profile 由 Electron 应用独占，`dsh plugin --profile desktop` 会被拒绝；请在 Desktop 的 **插件 → 添加插件** 中填入本仓库地址，或在开发时把本地目录作为 bundle 安装。
@@ -80,8 +80,8 @@ Windows 上 `npx`/`npm` 是 `.cmd` 批处理入口（如 `D:\nodejs\npx.cmd`）�
 
 ```yaml
 # cordis.patch.yml（用户覆盖层）
-- id: dsh-find-skill
-  name: "dsh-find-skill"
+- id: dsh-find-skill-market
+  name: "dsh-find-skill-market"
   config:
     cliCommand: 'C:\path\to\node.exe C:\path\to\skills-cli\node_modules\skills\bin\cli.mjs'
 ```
@@ -92,7 +92,7 @@ Windows 上 `npx`/`npm` 是 `.cmd` 批处理入口（如 `D:\nodejs\npx.cmd`）�
 
 ## 配置
 
-所有字段可选，括号内为默认值；写入 profile 的 `cordis.patch.yml` 对应 `dsh-find-skill` 行即可。
+所有字段可选，括号内为默认值；写入 profile 的 `cordis.patch.yml` 对应 `dsh-find-skill-market` 行即可。
 
 | 字段 | 默认值 | 含义 |
 |---|---|---|
@@ -119,10 +119,10 @@ Windows 上 `npx`/`npm` 是 `.cmd` 批处理入口（如 `D:\nodejs\npx.cmd`）�
 
 | 方法 | 路径 | 请求 / 参数 | 返回 |
 |---|---|---|---|
-| `GET` | `/dsh-find-skill/api/search` | `q`（必填）、`limit`（1–50）、`owner`（可选） | `{query,count,candidates:[{id,name,installs,source,url,installed}]}` |
-| `GET` | `/dsh-find-skill/api/installed` | — | `{skills:[{name,description,source,installedAt,scope}]}` |
-| `POST` | `/dsh-find-skill/api/install` | `{source, skill?, scope?: "global"}` | `{installed:true,name,scope,path,description}` |
-| `POST` | `/dsh-find-skill/api/remove` | `{name, scope?: "global"}` | `{removed:true,name,scope}` |
+| `GET` | `/dsh-find-skill-market/api/search` | `q`（必填）、`limit`（1–50）、`owner`（可选） | `{query,count,candidates:[{id,name,installs,source,url,installed}]}` |
+| `GET` | `/dsh-find-skill-market/api/installed` | — | `{skills:[{name,description,source,installedAt,scope}]}` |
+| `POST` | `/dsh-find-skill-market/api/install` | `{source, skill?, scope?: "global"}` | `{installed:true,name,scope,path,description}` |
+| `POST` | `/dsh-find-skill-market/api/remove` | `{name, scope?: "global"}` | `{removed:true,name,scope}` |
 
 - 技能名做正则校验，拒绝路径穿越
 - 请求体上限 64 KiB，错误以 `{error}` + 合适状态码返回
@@ -136,7 +136,7 @@ Windows 上 `npx`/`npm` 是 `.cmd` 批处理入口（如 `D:\nodejs\npx.cmd`）�
 ```text
 dsh-find-skill-market/
 ├─ package.json            # 版本、engines.dsh、peerDependencies、dsh.bundle/client 清单
-├─ cordis.patch.yml        # 插入 dsh-find-skill 插件行
+├─ cordis.patch.yml        # 插入 dsh-find-skill-market 插件行
 ├─ icon.svg                # Bundle 图标（Plugins 列表与详情使用）
 ├─ locale/{zh,en}.json     # Bundle 展示标题、描述
 ├─ client/client.js        # 浏览器半：侧栏图标、主面板、Plugins 标签页
@@ -153,7 +153,7 @@ dsh-find-skill-market/
 ├─ scripts/
 │  ├─ smoke-market-api.mjs    # 接口端到端冒烟（隔离目录，9 项检查）
 │  └─ smoke-client-render.mjs # React 19 服务端渲染冒烟（4 项检查）
-├─ pnpm-lock.yaml          # 锁定依赖（DSH 0.3.0-rc.4 对等包）
+├─ pnpm-lock.yaml          # 锁定依赖（DSH 0.4.0-rc.1 对等包）
 ├─ CHANGELOG.md            # 版本更新记录（0.2.3 起）
 ├─ LICENSE                 # MIT（保留上游版权）
 └─ README.md
@@ -167,15 +167,15 @@ dsh-find-skill-market/
 
 | 项目 | 值 |
 |---|---|
-| DSH | `0.3.0-rc.4`（`engines.dsh: ^0.3.0-rc.4`） |
+| DSH | `0.4.0-rc.1`（`engines.dsh: ^0.4.0-rc.1`） |
 | Node | `^22.19.0 \|\| >=24.0.0` |
-| `@deepseek-ai/cordis` | `^4.0.1`（实际验证 4.2.1） |
-| `@deepseek-ai/dsh-tools` / `dsh-skill` / `dsh-home-paths` / `dsh-commands` | `^0.3.0-rc.4` |
+| `@deepseek-ai/cordis` | `^4.3.0`（实际验证 4.3.0） |
+| `@deepseek-ai/dsh-tools` / `dsh-skill` / `dsh-home-paths` / `dsh-commands` | `^0.4.0-rc.1` |
 | `@deepseek-ai/schemastery` | `^3.18.1`（锁定 3.20.1） |
 | 浏览器运行时 | 宿主注入的 React 19；不额外打包 React，不直接依赖 `ui-primitives` |
 | 版本豁免 | 不需要；`compatibility.json` 为空即可加载 |
 
-从上游 0.2.1 升级时的主要适配：旧版声明仅覆盖 `@deepseek-ai/dsh-* ^0.1.0-rc.6`，在 0.3.0-rc.4 上会被兼容性检查拒绝。本分支将 `engines.dsh` 与全部 DSH 对等依赖更新到 0.3.0-rc.4，并在该运行时上重新验证 Host 工具、Client 插槽、市场接口与真实界面。
+从上游 0.2.1 升级时的主要适配：旧版声明仅覆盖 `@deepseek-ai/dsh-* ^0.1.0-rc.6`，在 0.3.0-rc.4 上会被兼容性检查拒绝。0.2.x 将 `engines.dsh` 与全部 DSH 对等依赖更新到 0.3.0-rc.4。0.3.0 起包名改为 `dsh-find-skill-market`（与仓库名一致），并适配 DSH 0.4.0-rc.1：更新兼容声明与 Client 模块 ID、API 前缀、Windows 项目根解析、临时技能更新/移除校验及会话级临时技能注册。
 
 ---
 
@@ -189,7 +189,7 @@ pnpm peers check
 node scripts/smoke-client-render.mjs
 
 # 2) 市场接口：假 webServer 挂载路由，隔离 global 根执行 搜索→安装→列表→移除
-#    需要本机可用的 skills CLI；请先按环境修改脚本顶部的 nodeExe / cliScript
+#    需要本机可用的 skills CLI（默认 `npx -y skills@latest`；可用 SKILLS_CLI_COMMAND 覆盖）
 node scripts/smoke-market-api.mjs
 ```
 
@@ -200,6 +200,15 @@ node scripts/smoke-market-api.mjs
 ## 更新记录
 
 完整记录见 [CHANGELOG.md](CHANGELOG.md)。
+
+### 0.3.0 — 2026-12-29
+
+- 包名、bundle 行 ID、Client 模块 ID、locale 命名空间、侧栏/主面板 key 与 API 前缀统一改为 `dsh-find-skill-market`；仍保留 `skill_find` / `skill_install` / `skill_remove` 工具及 `/skill` 命令名。
+- 适配 DSH 0.4.0-rc.1：`engines.dsh` 与 DSH 对等依赖更新到 `^0.4.0-rc.1`，Cordis 对等依赖更新到 `^4.3.0`。
+- 修复 Windows 上项目根向上查找 `.git` 失败（改用 `node:path` 的 `dirname`）。
+- 修复更新临时技能时把刚复制的新文件删掉的问题；`/skill` 的安装/更新现在传递会话 owner 与取消信号。
+- 修复 `skill_remove` 对不存在的 project/global 技能仍返回成功的问题，并校验技能名防止路径穿越。
+- 同步更新接口冒烟脚本、Client 渲染冒烟脚本与文档。
 
 ### 0.2.3 — 2026-12-20
 

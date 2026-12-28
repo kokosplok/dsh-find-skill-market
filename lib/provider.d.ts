@@ -19,7 +19,7 @@ export type Invalidate = () => void;
  * Roots are resolved per lookup so project skills follow the calling agent's cwd.
  */
 export declare class ManagedSkillProvider implements SkillProvider {
-    readonly name = "dsh-find-skill";
+    readonly name = "dsh-find-skill-market";
     /**
      * Create the managed provider.
      * @param config - validated plugin configuration.

@@ -1,7 +1,7 @@
 {
-  "name": "dsh-find-skill",
+  "name": "dsh-find-skill-market",
   "description": "Visual skills marketplace for DeepSeek Harness: browse and one-click install skills from the vercel-labs/skills ecosystem, with a sidebar entry, Plugins tab, and model tools.",
-  "version": "0.2.3",
+  "version": "0.3.0",
   "icon": "icon.svg",
   "type": "module",
   "main": "lib/index.js",
@@ -47,7 +47,7 @@
   ],
   "engines": {
     "node": "^22.19.0 || >=24.0.0",
-    "dsh": "^0.3.0-rc.4"
+    "dsh": "^0.4.0-rc.1"
   },
   "dsh": {
     "bundle": {
@@ -62,11 +62,11 @@
     }
   },
   "peerDependencies": {
-    "@deepseek-ai/cordis": "^4.0.1",
-    "@deepseek-ai/dsh-commands": "^0.3.0-rc.4",
-    "@deepseek-ai/dsh-home-paths": "^0.3.0-rc.4",
-    "@deepseek-ai/dsh-skill": "^0.3.0-rc.4",
-    "@deepseek-ai/dsh-tools": "^0.3.0-rc.4"
+    "@deepseek-ai/cordis": "^4.3.0",
+    "@deepseek-ai/dsh-commands": "^0.4.0-rc.1",
+    "@deepseek-ai/dsh-home-paths": "^0.4.0-rc.1",
+    "@deepseek-ai/dsh-skill": "^0.4.0-rc.1",
+    "@deepseek-ai/dsh-tools": "^0.4.0-rc.1"
   },
   "dependencies": {
     "@deepseek-ai/schemastery": "^3.18.1",

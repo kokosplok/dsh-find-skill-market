@@ -21,7 +21,7 @@ const fakeWindow = { __ModuleLoader__: { load(definition) { loaded.push(definiti
 new Function('window', source)(fakeWindow);
 if (loaded.length !== 1) throw new Error(`expected one module definition, got ${loaded.length}`);
 const definition = loaded[0];
-if (definition.id !== 'dsh-find-skill') throw new Error(`unexpected module id ${definition.id}`);
+if (definition.id !== 'dsh-find-skill-market') throw new Error(`unexpected module id ${definition.id}`);
 const mod = definition.factory((name) => {
     if (name === 'react') return React;
     return require(name);
@@ -35,7 +35,7 @@ const disposers = [];
 const ctx = {
     effect(fn) { const dispose = fn(); if (typeof dispose === 'function') disposers.push(dispose); },
     locale: {
-        register(ns, dicts) { if (ns !== 'dsh-find-skill') throw new Error(`unexpected locale ns ${ns}`); dictionaries = dicts; return () => {}; },
+        register(ns, dicts) { if (ns !== 'dsh-find-skill-market') throw new Error(`unexpected locale ns ${ns}`); dictionaries = dicts; return () => {}; },
         bind(ns) { return (key) => (dictionaries.zh && dictionaries.zh[key]) ?? key; },
     },
     slots: {

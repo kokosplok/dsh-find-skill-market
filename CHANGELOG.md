@@ -2,6 +2,26 @@
 
 本项目遵循 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/) 风格，版本号遵循[语义化版本](https://semver.org/lang/zh-CN/)。
 
+## [0.3.0] - 2026-12-29
+
+### 变更
+
+- 插件包名与 DSH bundle 行改为 `dsh-find-skill-market`，Client 模块 ID、locale 命名空间、主面板 key 与 API 前缀同步更名。模型工具名 `skill_find` / `skill_install` / `skill_remove` 与 `/skill` 命令名保持不变。
+- 适配 DSH 0.4.0-rc.1：更新 `engines.dsh` 与 `@deepseek-ai/dsh-*` 对等依赖范围，保持 Cordis 4.3 客户端/宿主插槽与路由注册方式。
+
+### 修复
+
+- Windows 上 `findProjectRoot()` 改用 `node:path.dirname`，项目级技能根目录现在能正确找到 `.git` 根。
+- 更新临时技能时先注销旧条目再替换目录，避免新文件刚复制就被旧 disposer 删除。
+- `/skill install` 与 `/skill update` 传递会话 owner 与取消信号，临时技能随会话结束清理。
+- `skill_remove` 在删除前校验技能名并确认目录存在；不存在的 project/global 技能不再误报成功，同时避免路径穿越。
+- 修复同名临时技能重装/更新时旧 disposer 删除新文件的问题；替换时先注销旧注册再登记新技能。
+
+### 测试与文档
+
+- 接口冒烟脚本改用新的 API 前缀与 DSH 0.4 对应 skills CLI 命令，Client 渲染冒烟脚本校验新的模块 ID 与 locale 命名空间。
+- README 更新为 DSH 0.4.0-rc.1 兼容说明与 `dsh-find-skill-market` 配置示例。
+
 ## [0.2.3] - 2026-12-20
 
 ### 修复

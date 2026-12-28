@@ -1,12 +1,12 @@
 window.__ModuleLoader__.load({
-  id: "dsh-find-skill",
+  id: "dsh-find-skill-market",
   factory(require) {
     const React = require("react");
     const h = React.createElement;
     const { useState, useEffect, useMemo, useRef, useCallback } = React;
 
-    const NS = "dsh-find-skill";
-    const API = "/dsh-find-skill/api";
+    const NS = "dsh-find-skill-market";
+    const API = "/dsh-find-skill-market/api";
     const QUICK = ["pdf", "react", "frontend design", "testing", "security", "docs"];
 
     const zh = {
@@ -518,27 +518,27 @@ window.__ModuleLoader__.load({
       );
     }
 
-    const name = "dsh-find-skill-ui";
+    const name = "dsh-find-skill-market-ui";
     const inject = ["slots", "locale"];
 
     function apply(ctx) {
-      ctx.effect(() => ctx.locale.register(NS, { zh, en }), "dsh-find-skill: dictionaries");
+      ctx.effect(() => ctx.locale.register(NS, { zh, en }), "dsh-find-skill-market: dictionaries");
       const t = ctx.locale.bind(NS);
       ctx.slots.inject("sidebar.panellist", () => ctx.slots.register({
         name: "sidebar.panellist",
-        id: "dsh-find-skill",
+        id: "dsh-find-skill-market",
         order: 2,
         label: () => t("nav"),
         locale: NS,
       }, (owner = {}) => h(SkillsMark, { size: owner.size ?? 16 })));
       ctx.slots.inject("main", () => ctx.slots.register({
         name: "main",
-        key: "dsh-find-skill",
+        key: "dsh-find-skill-market",
         locale: NS,
       }, () => h(MarketPanel, { t, surface: "main" })));
       ctx.slots.inject("plugins.tab", () => ctx.slots.register({
         name: "plugins.tab",
-        id: "dsh-find-skill",
+        id: "dsh-find-skill-market",
         order: -0.5,
         label: () => t("nav"),
         locale: NS,

@@ -12,7 +12,7 @@ import type { Context } from '@deepseek-ai/cordis';
 import { Config } from './config.ts';
 export { Config };
 export type { CompactDisposePolicy, InstallScope } from './config.ts';
-export declare const name = "dsh-find-skill";
+export declare const name = "dsh-find-skill-market";
 /** Services required by the plugin. */
 export declare const inject: readonly ["tools", "skills"];
 /**
