@@ -2,6 +2,14 @@
 
 本项目遵循 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/) 风格，版本号遵循[语义化版本](https://semver.org/lang/zh-CN/)。
 
+## [0.3.1] - 2026-12-29
+
+### 新增
+
+- 「发现技能」页默认展示 skills.sh 排行榜数据：新增 `GET /dsh-find-skill-market/api/discover`，返回近一周（7 天）、近一月（4 周）下载量 Top6 与全站累计安装量排行榜 Top6（含每周安装量序列与已安装标记）。
+- 客户端发现页改为双板块：「近一周/近一月下载最多」（可切换）与「技能排行榜」（带 #1–#6 名次），不再默认搜索 `skill` 关键词；搜索后仍可一键「返回发现」。
+- 新增 `lib/leaderboard.js`：解析 skills.sh 首页内嵌的 `initialSkills` 排行榜数据（600 条，含 8 周周安装量），10 分钟内存缓存，远端失败时回退旧缓存。
+
 ## [0.3.0] - 2026-12-29
 
 ### 变更

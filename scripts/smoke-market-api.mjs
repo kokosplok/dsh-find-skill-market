@@ -85,6 +85,18 @@ try {
     assert(search.json.candidates[0].installed === false, 'fresh root has no installed candidate');
     pass(`GET /search returned ${search.json.candidates.length} candidates; top=${search.json.candidates[0].name}`);
 
+    const discover = await request('GET', '/dsh-find-skill-market/api/discover?limit=6');
+    assert(discover.status === 200, `discover status ${discover.status}: ${discover.text}`);
+    for (const key of ['weekly', 'monthly', 'leaderboard']) {
+        assert(Array.isArray(discover.json[key]) && discover.json[key].length === 6, `discover.${key} has 6 entries`);
+    }
+    const boardTop = discover.json.leaderboard[0];
+    assert(boardTop.installs > 0 && Array.isArray(boardTop.weekly) && boardTop.weekly.length === 8, 'leaderboard entries carry installs and 8 weekly buckets');
+    assert(discover.json.weekly[0].weeklyTotal >= discover.json.weekly[1].weeklyTotal, 'weekly list sorted by weekly installs');
+    assert(discover.json.monthly[0].weeklyTotal >= discover.json.monthly[1].weeklyTotal, 'monthly list sorted by monthly installs');
+    assert(discover.json.leaderboard[0].installs >= discover.json.leaderboard[1].installs, 'leaderboard sorted by total installs');
+    pass(`GET /discover returned weekly=${discover.json.weekly[0].name}(${discover.json.weekly[0].weeklyTotal}), monthly=${discover.json.monthly[0].name}(${discover.json.monthly[0].weeklyTotal}), board=${discover.json.leaderboard[0].name}(${discover.json.leaderboard[0].installs})`);
+
     const empty = await request('GET', '/dsh-find-skill-market/api/installed');
     assert(empty.status === 200 && Array.isArray(empty.json.skills) && empty.json.skills.length === 0, 'fresh root lists no installed skills');
     pass('GET /installed starts empty');
@@ -101,6 +113,11 @@ try {
 
     const list = await request('GET', '/dsh-find-skill-market/api/installed');
     assert(list.status === 200 && list.json.skills.length === 1 && list.json.skills[0].name === 'find-skills', 'installed list contains find-skills');
+
+    const discoverMarked = await request('GET', '/dsh-find-skill-market/api/discover?limit=6');
+    const boardRow = discoverMarked.json.leaderboard.find(row => row.name === 'find-skills');
+    assert(boardRow !== undefined && boardRow.installed === true, 'discover marks installed leaderboard skill');
+    pass('GET /discover marks find-skills as installed');
     assert(list.json.skills[0].description.length > 0, 'installed list carries parsed description');
     pass(`GET /installed lists find-skills with metadata: ${JSON.stringify({ source: list.json.skills[0].source, scope: list.json.skills[0].scope })}`);
 

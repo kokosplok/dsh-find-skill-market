@@ -1,7 +1,7 @@
 {
   "name": "dsh-find-skill-market",
   "description": "Visual skills marketplace for DeepSeek Harness: browse and one-click install skills from the vercel-labs/skills ecosystem, with a sidebar entry, Plugins tab, and model tools.",
-  "version": "0.3.0",
+  "version": "0.3.1",
   "icon": "icon.svg",
   "type": "module",
   "main": "lib/index.js",

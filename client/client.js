@@ -42,6 +42,17 @@ window.__ModuleLoader__.load({
       removeFailed: "移除失败",
       footer: "技能数据来自 skills.sh 开源生态 · 安装到本机全局技能目录，所有会话可用",
       loadingInstalled: "正在读取已安装技能…",
+      trendWeek: "本周",
+      trendMonth: "本月",
+      trendingTitleWeek: "近一周下载最多",
+      trendingTitleMonth: "近一月下载最多",
+      leaderboardTitle: "技能排行榜",
+      leaderboardHint: "按 skills.sh 全站累计安装量排名",
+      weekInstalls: "次安装 / 近7天",
+      monthInstalls: "次安装 / 近30天",
+      backToDiscover: "返回发现",
+      discoverLoading: "正在加载技能排行榜…",
+      discoverFailed: "排行榜加载失败",
     };
 
     const en = {
@@ -77,6 +88,17 @@ window.__ModuleLoader__.load({
       removeFailed: "Remove failed",
       footer: "Skill data from the open skills.sh ecosystem · Installed into the local global skill directory for every session",
       loadingInstalled: "Loading installed skills…",
+      trendWeek: "This week",
+      trendMonth: "This month",
+      trendingTitleWeek: "Most installed this week",
+      trendingTitleMonth: "Most installed this month",
+      leaderboardTitle: "Skills leaderboard",
+      leaderboardHint: "Ranked by all-time installs on skills.sh",
+      weekInstalls: "installs (last 7d)",
+      monthInstalls: "installs (last 30d)",
+      backToDiscover: "Back to discover",
+      discoverLoading: "Loading the skills leaderboard…",
+      discoverFailed: "Failed to load the leaderboard",
     };
 
     const PALETTES = [
@@ -235,12 +257,21 @@ window.__ModuleLoader__.load({
 .dsfs-foot{margin-top:22px;font-size:12px;line-height:1.5;color:var(--dsw-alias-label-tertiary,#9ca3af);display:flex;align-items:center;gap:7px}
 .dsfs-tab:focus-visible,.dsfs-chip:focus-visible,.dsfs-btn:focus-visible{outline:2px solid var(--dsw-alias-brand-primary,#4f6ef7);outline-offset:2px}
 @media(max-width:680px){.dsfs-wrap{padding:0 18px}.dsfs-grid{grid-template-columns:1fr}.dsfs-hero{align-items:flex-start}.dsfs-heroMeta{display:none}.dsfs-searchRow{flex-direction:column}.dsfs-btn.primary{padding:11px 18px}}
+.dsfs-rank{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:13px;font-weight:700;color:var(--dsw-alias-label-tertiary,#9ca3af);min-width:26px;padding-top:2px;flex-shrink:0}
+.dsfs-seg{display:inline-flex;padding:2px;gap:2px;border-radius:10px;background:var(--dsw-alias-bg-layer-2,var(--dsw-alias-interactive-bg-hover,#f3f4f6));border:.5px solid var(--dsw-alias-border-l2,rgba(0,0,0,.08))}
+.dsfs-seg-btn{appearance:none;border:0;background:transparent;color:var(--dsw-alias-label-secondary,#6b7280);font:inherit;font-size:12px;font-weight:550;padding:4px 10px;border-radius:8px;cursor:pointer;transition:background .15s,color .15s}
+.dsfs-seg-btn.active{background:var(--dsw-alias-settings-card-fill,var(--dsw-alias-bg-layer-1,#fff));color:var(--dsw-alias-label-primary,#1f2328);box-shadow:0 1px 2px rgba(0,0,0,.1)}
 `;
 
     function MarketPanel({ t, surface }) {
       const [view, setView] = useState("discover");
       const [query, setQuery] = useState("");
-      const [activeQuery, setActiveQuery] = useState("skill");
+      const [activeQuery, setActiveQuery] = useState("");
+      const [searchActive, setSearchActive] = useState(false);
+      const [discover, setDiscover] = useState(null);
+      const [discoverLoading, setDiscoverLoading] = useState(true);
+      const [discoverError, setDiscoverError] = useState(null);
+      const [trendWindow, setTrendWindow] = useState("week");
       const [results, setResults] = useState([]);
       const [searching, setSearching] = useState(true);
       const [searchError, setSearchError] = useState(null);
@@ -273,6 +304,7 @@ window.__ModuleLoader__.load({
         if (!text) return;
         const seq = ++searchSeq.current;
         setActiveQuery(text);
+        setSearchActive(true);
         setSearching(true);
         setSearchError(null);
         fetch(API + "/search?q=" + encodeURIComponent(text) + "&limit=24", { cache: "no-store" })
@@ -291,12 +323,34 @@ window.__ModuleLoader__.load({
           });
       }, []);
 
+      const loadDiscover = useCallback(() => {
+        setDiscoverLoading(true);
+        setDiscoverError(null);
+        fetch(API + "/discover?limit=6", { cache: "no-store" })
+          .then(res => res.json().catch(() => ({})).then(data => {
+            if (!res.ok) throw new Error(data.error || ("HTTP " + res.status));
+            if (alive.current) setDiscover(data);
+          }))
+          .catch(error => {
+            if (alive.current) setDiscoverError(error && error.message ? error.message : String(error));
+          })
+          .finally(() => {
+            if (alive.current) setDiscoverLoading(false);
+          });
+      }, []);
+
+      const backToDiscover = useCallback(() => {
+        setSearchActive(false);
+        setQuery("");
+        setActiveQuery("");
+      }, []);
+
       useEffect(() => {
         alive.current = true;
         refreshInstalled();
-        runSearch("skill");
+        loadDiscover();
         return () => { alive.current = false; };
-      }, [refreshInstalled, runSearch]);
+      }, [refreshInstalled, loadDiscover]);
 
       useEffect(() => {
         if (!toast) return undefined;
@@ -415,18 +469,82 @@ window.__ModuleLoader__.load({
           h("span", { className: "dsfs-chipsLabel" }, t("tryThese")),
           QUICK.map(term => h("button", { key: term, type: "button", className: "dsfs-chip", onClick: () => pickQuick(term) }, term))
         );
+        const renderCard = (item, opts) => {
+          const options = opts || {};
+          const key = item.id || (item.source + "/" + item.name);
+          const tint = PALETTES[hashText(item.name || item.source || "skill") % PALETTES.length];
+          const isBusy = busy[key] === true;
+          const isInstalled = item.installed === true || installedNames.has(item.name);
+          return h("article", { key, className: "dsfs-card" },
+            h("div", { className: "dsfs-cardTop" },
+              options.rank ? h("div", { className: "dsfs-rank" }, "#" + options.rank) : null,
+              h("div", { className: "dsfs-tile", style: { background: tint }, "aria-hidden": true }, initials(item.name)),
+              h("div", { className: "dsfs-cardNames" },
+                h("div", { className: "dsfs-name", title: item.name }, item.name),
+                h("div", { className: "dsfs-source", title: item.source }, item.source)
+              )
+            ),
+            h("div", { className: "dsfs-cardFoot" },
+              h("span", { className: "dsfs-meta", title: options.metaTitle || (String(item.installs) + " " + t("installs")) }, h(DownloadIcon), options.meta || (formatCount(item.installs) + " " + t("installs"))),
+              isInstalled
+                ? h("button", { type: "button", className: "dsfs-btn small soft", disabled: true }, h(CheckIcon), t("installed"))
+                : h("button", { type: "button", className: "dsfs-btn primary small", disabled: isBusy, onClick: () => installItem(item) },
+                    isBusy ? h(Spinner) : h(DownloadIcon), isBusy ? t("installing") : t("install"))
+            )
+          );
+        };
+
+        const backBtn = h("button", { type: "button", className: "dsfs-btn ghost small", onClick: backToDiscover }, t("backToDiscover"));
+
         let content;
-        if (searching) {
+        if (!searchActive) {
+          if (discoverLoading) {
+            content = h("div", null,
+              h("div", { className: "dsfs-sectionHead" }, h("div", { className: "dsfs-sectionTitle" }, t("discoverLoading")), null),
+              h("div", { className: "dsfs-grid", "aria-busy": true }, skeletons)
+            );
+          } else if (discoverError || !discover) {
+            content = h("div", null,
+              h("div", { className: "dsfs-sectionHead" }, h("div", { className: "dsfs-sectionTitle" }, t("leaderboardTitle")), null),
+              h("div", { className: "dsfs-state", role: "alert" },
+                h("strong", null, t("discoverFailed")),
+                discoverError || "",
+                h("div", null, h("button", { type: "button", className: "dsfs-btn ghost small", onClick: loadDiscover }, t("retry")))
+              )
+            );
+          } else {
+            const trend = (trendWindow === "week" ? discover.weekly : discover.monthly) || [];
+            const board = discover.leaderboard || [];
+            content = h("div", null,
+              h("div", { className: "dsfs-sectionHead" },
+                h("div", { className: "dsfs-sectionTitle" }, trendWindow === "week" ? t("trendingTitleWeek") : t("trendingTitleMonth")),
+                h("div", { className: "dsfs-seg", role: "group", "aria-label": t("trendingTitleWeek") },
+                  h("button", { type: "button", className: "dsfs-seg-btn" + (trendWindow === "week" ? " active" : ""), "aria-pressed": trendWindow === "week", onClick: () => setTrendWindow("week") }, t("trendWeek")),
+                  h("button", { type: "button", className: "dsfs-seg-btn" + (trendWindow === "month" ? " active" : ""), "aria-pressed": trendWindow === "month", onClick: () => setTrendWindow("month") }, t("trendMonth"))
+                )
+              ),
+              h("div", { className: "dsfs-grid" }, trend.map(item => renderCard(item, {
+                meta: formatCount(item.weeklyTotal) + " " + (trendWindow === "week" ? t("weekInstalls") : t("monthInstalls")),
+                metaTitle: String(item.weeklyTotal) + " " + t("installs"),
+              }))),
+              h("div", { className: "dsfs-sectionHead" },
+                h("div", { className: "dsfs-sectionTitle" }, t("leaderboardTitle")),
+                h("div", { className: "dsfs-sectionMeta" }, t("leaderboardHint"))
+              ),
+              h("div", { className: "dsfs-grid" }, board.map((item, index) => renderCard(item, { rank: index + 1 })))
+            );
+          }
+        } else if (searching) {
           content = h("div", null,
             h("div", { className: "dsfs-sectionHead" },
               h("div", { className: "dsfs-sectionTitle" }, t("searchResults"), h("span", { className: "dsfs-query" }, "· " + activeQuery)),
-              null
+              h("div", { className: "dsfs-sectionMeta" }, backBtn)
             ),
             h("div", { className: "dsfs-grid", "aria-busy": true }, skeletons)
           );
         } else if (searchError) {
           content = h("div", null,
-            h("div", { className: "dsfs-sectionHead" }, h("div", { className: "dsfs-sectionTitle" }, t("searchResults")), null),
+            h("div", { className: "dsfs-sectionHead" }, h("div", { className: "dsfs-sectionTitle" }, t("searchResults")), h("div", { className: "dsfs-sectionMeta" }, backBtn)),
             h("div", { className: "dsfs-state", role: "alert" },
               h("strong", null, t("searchFailed")),
               searchError,
@@ -435,37 +553,16 @@ window.__ModuleLoader__.load({
           );
         } else if (results.length === 0) {
           content = h("div", null,
-            h("div", { className: "dsfs-sectionHead" }, h("div", { className: "dsfs-sectionTitle" }, t("searchResults")), null),
+            h("div", { className: "dsfs-sectionHead" }, h("div", { className: "dsfs-sectionTitle" }, t("searchResults")), h("div", { className: "dsfs-sectionMeta" }, backBtn)),
             h("div", { className: "dsfs-state" }, h("strong", null, t("noResults")), t("noResultsHint"))
           );
         } else {
           content = h("div", null,
             h("div", { className: "dsfs-sectionHead" },
               h("div", { className: "dsfs-sectionTitle" }, t("searchResults"), h("span", { className: "dsfs-query" }, "· " + activeQuery)),
-              h("div", { className: "dsfs-sectionMeta" }, results.length + " " + t("resultCount"))
+              h("div", { className: "dsfs-sectionMeta" }, results.length + " " + t("resultCount"), " ", backBtn)
             ),
-            h("div", { className: "dsfs-grid" }, results.map(item => {
-              const key = item.id || (item.source + "/" + item.name);
-              const tint = PALETTES[hashText(item.name || item.source || "skill") % PALETTES.length];
-              const isBusy = busy[key] === true;
-              const isInstalled = item.installed === true || installedNames.has(item.name);
-              return h("article", { key, className: "dsfs-card" },
-                h("div", { className: "dsfs-cardTop" },
-                  h("div", { className: "dsfs-tile", style: { background: tint }, "aria-hidden": true }, initials(item.name)),
-                  h("div", { className: "dsfs-cardNames" },
-                    h("div", { className: "dsfs-name", title: item.name }, item.name),
-                    h("div", { className: "dsfs-source", title: item.source }, item.source)
-                  )
-                ),
-                h("div", { className: "dsfs-cardFoot" },
-                  h("span", { className: "dsfs-meta", title: String(item.installs) + " " + t("installs") }, h(DownloadIcon), formatCount(item.installs) + " " + t("installs")),
-                  isInstalled
-                    ? h("button", { type: "button", className: "dsfs-btn small soft", disabled: true }, h(CheckIcon), t("installed"))
-                    : h("button", { type: "button", className: "dsfs-btn primary small", disabled: isBusy, onClick: () => installItem(item) },
-                        isBusy ? h(Spinner) : h(DownloadIcon), isBusy ? t("installing") : t("install"))
-                )
-              );
-            }))
+            h("div", { className: "dsfs-grid" }, results.map(item => renderCard(item)))
           );
         }
         body = h("div", null, searchRow, chips, content);
