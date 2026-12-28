@@ -53,6 +53,11 @@ window.__ModuleLoader__.load({
       backToDiscover: "返回发现",
       discoverLoading: "正在加载技能排行榜…",
       discoverFailed: "排行榜加载失败",
+      more: "查看更多",
+      prevPage: "上一页",
+      nextPage: "下一页",
+      backCompact: "返回",
+      pagination: "分页",
     };
 
     const en = {
@@ -99,6 +104,11 @@ window.__ModuleLoader__.load({
       backToDiscover: "Back to discover",
       discoverLoading: "Loading the skills leaderboard…",
       discoverFailed: "Failed to load the leaderboard",
+      more: "Show more",
+      prevPage: "Previous",
+      nextPage: "Next",
+      backCompact: "Back",
+      pagination: "Pagination",
     };
 
     const PALETTES = [
@@ -261,6 +271,9 @@ window.__ModuleLoader__.load({
 .dsfs-seg{display:inline-flex;padding:2px;gap:2px;border-radius:10px;background:var(--dsw-alias-bg-layer-2,var(--dsw-alias-interactive-bg-hover,#f3f4f6));border:.5px solid var(--dsw-alias-border-l2,rgba(0,0,0,.08))}
 .dsfs-seg-btn{appearance:none;border:0;background:transparent;color:var(--dsw-alias-label-secondary,#6b7280);font:inherit;font-size:12px;font-weight:550;padding:4px 10px;border-radius:8px;cursor:pointer;transition:background .15s,color .15s}
 .dsfs-seg-btn.active{background:var(--dsw-alias-settings-card-fill,var(--dsw-alias-bg-layer-1,#fff));color:var(--dsw-alias-label-primary,#1f2328);box-shadow:0 1px 2px rgba(0,0,0,.1)}
+.dsfs-pager{display:flex;align-items:center;gap:10px;margin:0 0 12px;flex-wrap:wrap}
+.dsfs-pagerInfo{font-size:12.5px;color:var(--dsw-alias-label-secondary,#6b7280);font-variant-numeric:tabular-nums}
+.dsfs-moreRow{display:flex;justify-content:center;margin-top:14px}
 `;
 
     function MarketPanel({ t, surface }) {
@@ -272,8 +285,10 @@ window.__ModuleLoader__.load({
       const [discoverLoading, setDiscoverLoading] = useState(true);
       const [discoverError, setDiscoverError] = useState(null);
       const [trendWindow, setTrendWindow] = useState("week");
+      const [expanded, setExpanded] = useState(null);
+      const [page, setPage] = useState(0);
       const [results, setResults] = useState([]);
-      const [searching, setSearching] = useState(true);
+      const [searching, setSearching] = useState(false);
       const [searchError, setSearchError] = useState(null);
       const [installed, setInstalled] = useState([]);
       const [installedLoaded, setInstalledLoaded] = useState(false);
@@ -326,7 +341,7 @@ window.__ModuleLoader__.load({
       const loadDiscover = useCallback(() => {
         setDiscoverLoading(true);
         setDiscoverError(null);
-        fetch(API + "/discover?limit=6", { cache: "no-store" })
+        fetch(API + "/discover?limit=60", { cache: "no-store" })
           .then(res => res.json().catch(() => ({})).then(data => {
             if (!res.ok) throw new Error(data.error || ("HTTP " + res.status));
             if (alive.current) setDiscover(data);
@@ -513,25 +528,49 @@ window.__ModuleLoader__.load({
               )
             );
           } else {
-            const trend = (trendWindow === "week" ? discover.weekly : discover.monthly) || [];
+            const trendKey = trendWindow === "week" ? "weekly" : "monthly";
+            const trend = discover[trendKey] || [];
             const board = discover.leaderboard || [];
+            const trendOpts = item => ({
+              meta: formatCount(item.weeklyTotal) + " " + (trendWindow === "week" ? t("weekInstalls") : t("monthInstalls")),
+              metaTitle: String(item.weeklyTotal) + " " + t("installs"),
+            });
+            const pager = (key, items, opts, ranked) => {
+              const pageSize = 12;
+              if (expanded === key) {
+                const pages = Math.max(1, Math.ceil(items.length / pageSize));
+                const current = Math.min(page, pages - 1);
+                const slice = items.slice(current * pageSize, current * pageSize + pageSize);
+                return h("div", null,
+                  h("div", { className: "dsfs-pager", role: "group", "aria-label": t("pagination") },
+                    h("button", { type: "button", className: "dsfs-btn ghost small", disabled: current === 0, onClick: () => setPage(current - 1) }, t("prevPage")),
+                    h("span", { className: "dsfs-pagerInfo" }, (current + 1) + " / " + pages),
+                    h("button", { type: "button", className: "dsfs-btn ghost small", disabled: current >= pages - 1, onClick: () => setPage(current + 1) }, t("nextPage")),
+                    h("button", { type: "button", className: "dsfs-btn ghost small", onClick: () => { setExpanded(null); setPage(0); } }, t("backCompact"))
+                  ),
+                  h("div", { className: "dsfs-grid" }, slice.map((item, index) => renderCard(item, ranked ? Object.assign({ rank: current * pageSize + index + 1 }, opts && opts(item)) : opts(item))))
+                );
+              }
+              return h("div", null,
+                h("div", { className: "dsfs-grid" }, items.slice(0, 6).map((item, index) => renderCard(item, ranked ? Object.assign({ rank: index + 1 }, opts && opts(item)) : opts(item)))),
+                items.length > 6 ? h("div", { className: "dsfs-moreRow" },
+                  h("button", { type: "button", className: "dsfs-btn ghost small", onClick: () => { setExpanded(key); setPage(0); } }, t("more"))) : null
+              );
+            };
             content = h("div", null,
               h("div", { className: "dsfs-sectionHead" },
                 h("div", { className: "dsfs-sectionTitle" }, trendWindow === "week" ? t("trendingTitleWeek") : t("trendingTitleMonth")),
                 h("div", { className: "dsfs-seg", role: "group", "aria-label": t("trendingTitleWeek") },
-                  h("button", { type: "button", className: "dsfs-seg-btn" + (trendWindow === "week" ? " active" : ""), "aria-pressed": trendWindow === "week", onClick: () => setTrendWindow("week") }, t("trendWeek")),
-                  h("button", { type: "button", className: "dsfs-seg-btn" + (trendWindow === "month" ? " active" : ""), "aria-pressed": trendWindow === "month", onClick: () => setTrendWindow("month") }, t("trendMonth"))
+                  h("button", { type: "button", className: "dsfs-seg-btn" + (trendWindow === "week" ? " active" : ""), "aria-pressed": trendWindow === "week", onClick: () => { setTrendWindow("week"); setPage(0); } }, t("trendWeek")),
+                  h("button", { type: "button", className: "dsfs-seg-btn" + (trendWindow === "month" ? " active" : ""), "aria-pressed": trendWindow === "month", onClick: () => { setTrendWindow("month"); setPage(0); } }, t("trendMonth"))
                 )
               ),
-              h("div", { className: "dsfs-grid" }, trend.map(item => renderCard(item, {
-                meta: formatCount(item.weeklyTotal) + " " + (trendWindow === "week" ? t("weekInstalls") : t("monthInstalls")),
-                metaTitle: String(item.weeklyTotal) + " " + t("installs"),
-              }))),
+              pager(trendKey, trend, trendOpts, false),
               h("div", { className: "dsfs-sectionHead" },
                 h("div", { className: "dsfs-sectionTitle" }, t("leaderboardTitle")),
                 h("div", { className: "dsfs-sectionMeta" }, t("leaderboardHint"))
               ),
-              h("div", { className: "dsfs-grid" }, board.map((item, index) => renderCard(item, { rank: index + 1 })))
+              pager("leaderboard", board, () => ({}), true)
             );
           }
         } else if (searching) {

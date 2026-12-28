@@ -62,7 +62,9 @@ for (const { options, component } of registrations) {
     }
     else if (options.name === 'main') {
         for (const needle of ['技能市场', '发现并一键安装', 'dsfs-root main', 'dsfs-tabs', 'dsfs-searchRow']) if (!html.includes(needle)) throw new Error(`main panel markup missing ${needle}`);
-        pass(`main panel renders with zh locale (${html.length} chars, includes title/search/tabs)`);
+        if (!html.includes('>搜索<')) throw new Error('search button should not be stuck in searching state on first render');
+        if (html.includes('搜索中')) throw new Error('search button stuck showing searching label on first render');
+        pass(`main panel renders with zh locale (${html.length} chars, search button idle)`);
     }
     else if (options.name === 'plugins.tab') {
         for (const needle of ['技能市场', 'dsfs-root tab', 'dsfs-searchRow']) if (!html.includes(needle)) throw new Error(`plugins tab markup missing ${needle}`);

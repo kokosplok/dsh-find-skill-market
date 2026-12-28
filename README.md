@@ -7,7 +7,7 @@
 
 适配 **DSH 0.4.0-rc.1**，`package.json` 声明 `engines.dsh: ^0.4.0-rc.1` 及匹配的 `@deepseek-ai/dsh-*` 对等依赖，无需版本豁免即可安装和加载。
 
-当前版本：**0.3.1**（2026-12-29）— 「发现技能」页默认展示 skills.sh 近一周/近一月下载 Top6 与全站排行榜 Top6。完整记录见 [CHANGELOG.md](CHANGELOG.md)。
+当前版本：**0.3.2**（2026-12-29）— 修复搜索按钮卡在「搜索中」；发现页三个榜单支持「查看更多」分页（每页 12 条，上一页/下一页/返回）。完整记录见 [CHANGELOG.md](CHANGELOG.md)。
 
 ---
 
@@ -120,7 +120,7 @@ Windows 上 `npx`/`npm` 是 `.cmd` 批处理入口（如 `D:\nodejs\npx.cmd`）�
 | 方法 | 路径 | 请求 / 参数 | 返回 |
 |---|---|---|---|
 | `GET` | `/dsh-find-skill-market/api/search` | `q`（必填）、`limit`（1–50）、`owner`（可选） | `{query,count,candidates:[{id,name,installs,source,url,installed}]}` |
-| `GET` | `/dsh-find-skill-market/api/discover` | `limit`（1–12，默认 6） | `{generatedAt,limit,weekly:[...],monthly:[...],leaderboard:[...]}`，每项含 `id,name,source,installs,weekly[8],weeklyTotal,installed` |
+| `GET` | `/dsh-find-skill-market/api/discover` | `limit`（1–200，默认 60） | `{generatedAt,limit,weekly:[...],monthly:[...],leaderboard:[...]}`，每项含 `id,name,source,installs,weekly[8],weeklyTotal,installed` |
 | `GET` | `/dsh-find-skill-market/api/installed` | — | `{skills:[{name,description,source,installedAt,scope}]}` |
 | `POST` | `/dsh-find-skill-market/api/install` | `{source, skill?, scope?: "global"}` | `{installed:true,name,scope,path,description}` |
 | `POST` | `/dsh-find-skill-market/api/remove` | `{name, scope?: "global"}` | `{removed:true,name,scope}` |
@@ -201,6 +201,11 @@ node scripts/smoke-market-api.mjs
 ## 更新记录
 
 完整记录见 [CHANGELOG.md](CHANGELOG.md)。
+
+### 0.3.2 — 2026-12-29
+
+- 修复进入发现页后搜索按钮一直显示「搜索中…」且禁用的问题（`searching` 初始值改为 `false`，仅在实际搜索时置真）。
+- 近一周/近一月下载最多与技能排行榜新增「查看更多」：展开后分页显示（每页 12 条），提供上一页/下一页与「返回」按钮；`/api/discover` 上限提升至 200（默认 60）。
 
 ### 0.3.1 — 2026-12-29
 

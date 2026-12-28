@@ -97,6 +97,11 @@ try {
     assert(discover.json.leaderboard[0].installs >= discover.json.leaderboard[1].installs, 'leaderboard sorted by total installs');
     pass(`GET /discover returned weekly=${discover.json.weekly[0].name}(${discover.json.weekly[0].weeklyTotal}), monthly=${discover.json.monthly[0].name}(${discover.json.monthly[0].weeklyTotal}), board=${discover.json.leaderboard[0].name}(${discover.json.leaderboard[0].installs})`);
 
+    const bigDiscover = await request('GET', '/dsh-find-skill-market/api/discover?limit=60');
+    assert(bigDiscover.status === 200, `big discover status ${bigDiscover.status}`);
+    assert(bigDiscover.json.leaderboard.length === 60 && bigDiscover.json.weekly.length === 60 && bigDiscover.json.monthly.length === 60, 'discover returns 60 entries per list for pagination');
+    pass(`GET /discover?limit=60 returned ${bigDiscover.json.leaderboard.length} entries per list for 12-per-page pagination`);
+
     const empty = await request('GET', '/dsh-find-skill-market/api/installed');
     assert(empty.status === 200 && Array.isArray(empty.json.skills) && empty.json.skills.length === 0, 'fresh root lists no installed skills');
     pass('GET /installed starts empty');
