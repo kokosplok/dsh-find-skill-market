@@ -2,6 +2,12 @@
 
 本项目遵循 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/) 风格，版本号遵循[语义化版本](https://semver.org/lang/zh-CN/)。
 
+## [0.3.3] - 2026-12-29
+
+### 修复
+
+- skills.sh 搜索请求改带浏览器式 User-Agent，非 200 响应不再静默返回空列表，而是抛出带 HTTP 状态的错误；`/api/search` 失败时向客户端返回 502 与真实原因（`search failed: …`），界面错误区不再只显示泛化文案。
+
 ## [0.3.2] - 2026-12-29
 
 ### 修复

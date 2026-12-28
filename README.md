@@ -7,7 +7,7 @@
 
 适配 **DSH 0.4.0-rc.1**，`package.json` 声明 `engines.dsh: ^0.4.0-rc.1` 及匹配的 `@deepseek-ai/dsh-*` 对等依赖，无需版本豁免即可安装和加载。
 
-当前版本：**0.3.2**（2026-12-29）— 修复搜索按钮卡在「搜索中」；发现页三个榜单支持「查看更多」分页（每页 12 条，上一页/下一页/返回）。完整记录见 [CHANGELOG.md](CHANGELOG.md)。
+当前版本：**0.3.3**（2026-12-29）— 搜索链路带 UA 头并向上暴露真实错误原因。完整记录见 [CHANGELOG.md](CHANGELOG.md)。
 
 ---
 
@@ -201,6 +201,11 @@ node scripts/smoke-market-api.mjs
 ## 更新记录
 
 完整记录见 [CHANGELOG.md](CHANGELOG.md)。
+
+### 0.3.3 — 2026-12-29
+
+- skills.sh 搜索 fetch 增加 User-Agent 与 accept 头；非 200 抛出 `skills.sh search returned HTTP <status>`。
+- `/api/search` 捕获上游错误并返回 502 `{error:"search failed: …"}`，客户端直接展示根因。
 
 ### 0.3.2 — 2026-12-29
 
